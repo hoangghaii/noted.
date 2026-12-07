@@ -158,6 +158,11 @@ struct IntelligenceLabelingView: View {
 
                 linkDigestSection
 
+                Section("Tóm tắt ảnh · DEBUG") {
+                    NavigationLink("Đánh giá tóm tắt ảnh") { ImageDigestEvaluationView(store: store) }
+                        .accessibilityIdentifier("intelligenceImageDigestEvaluation")
+                }
+
                 if let item = current {
                     Section("Mục \(index + 1)/\(items.count) · \(IntelligenceLabelStorage.split(for: item.id))") {
                         if item.kind == "image", let attachment = item.attachments.first,

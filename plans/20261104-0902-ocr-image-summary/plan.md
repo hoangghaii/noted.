@@ -1,6 +1,6 @@
 # Noted — Đọc hiểu & tóm tắt ảnh chụp màn hình
 
-Tạo 2026-11-04 sau brainstorm. Trạng thái: Pending, chưa triển khai. Ưu tiên: cao. Plan liên quan: [Lớp AI trên máy](../20261029-1623-smart-topic-groups/plan.md).
+Tạo 2026-11-04 sau brainstorm. Trạng thái: In progress (Phase 01 xong 2026-12-07, kế tiếp Phase 02). Ưu tiên: cao. Plan liên quan: [Lớp AI trên máy](../20261029-1623-smart-topic-groups/plan.md).
 
 ## Mục tiêu
 
@@ -36,7 +36,7 @@ Ngoài phạm vi:
 
 | Phase | Trạng thái | Phụ thuộc | Đầu ra |
 |---|---|---|---|
-| [01 — iOS 27 & spike OCR có cấu trúc](phase-01-ios27-and-structured-ocr-spike.md) | Pending | — | Target 27, chọn API Vision, bộ làm sạch, phân loại ảnh đo trên 27 ảnh thật |
+| [01 — iOS 27 & spike OCR có cấu trúc](phase-01-ios27-and-structured-ocr-spike.md) | Done | — | Target 27, chọn API Vision, bộ làm sạch, phân loại ảnh đo trên 27 ảnh thật |
 | [02 — Kho digest & runner](phase-02-digest-store-and-runner.md) | Pending | 01 | `intelligence.store`, `ImageDigest`, `DigestRunner` |
 | [03 — Tóm tắt trích xuất theo loại ảnh](phase-03-extractive-digest.md) | Pending | 02 | Bài viết / chat / tin tuyển dụng / khác, dữ kiện |
 | [04 — Giao diện thẻ & Detail](phase-04-card-and-detail-ui.md) | Pending | 03 | Dòng tóm tắt trên thẻ, section Tóm tắt trong Detail |
@@ -54,7 +54,7 @@ Phase 04 và 05 làm song song được sau 03.
 
 ## Giả định và câu hỏi còn mở
 
-- **Chưa xác minh** API nhận dạng tài liệu mới của Vision có hỗ trợ tiếng Việt không. Phase 01 đo thực tế; nếu không hỗ trợ thì dùng `RecognizeTextRequest` và tự gom khối theo bounding box.
+- Đã xác minh (Phase 01): cả hai API Vision đều có tiếng Việt. Chọn `RecognizeTextRequest` và tự gom khối theo bounding box.
 - 27 ảnh là mẫu nhỏ. Mọi ngưỡng trong các phase là mục tiêu đề xuất, chưa phải kết quả đo.
 - Chưa chọn nhà cung cấp API: chọn lúc triển khai Phase 05, theo điều khoản hiện hành.
 - README đang ghi "không cần dịch vụ AI bên ngoài". Phase 05 sẽ sửa câu này khi tính năng tùy chọn được thêm vào.

@@ -281,3 +281,42 @@ Payload chỉ là JSON gồm domain, title, description, mainText, tổng ≤2.0
 Client chung `RemoteTextGenerator` quản lý request envelope, Keychain và hạn mức 50 request/ngày (tính cả lần thử lại); API ảnh chưa được triển khai trong phase này. Không có queue cloud lưu trên đĩa. 5xx thử lại tối đa hai lần (đợi 1/2 giây); 429, offline, timeout, JSON sai không retry. 429 chặn thêm request trong phiên một giờ; ngân sách ngày lưu qua lần mở app. Tắt toggle hủy task, xóa queue trong bộ nhớ và bỏ kết quả trễ. Đổi endpoint/model tắt toggle để xác nhận lại. “Thử đọc lại” khi tắt tạo lại bản trích xuất; không gửi bù toàn bộ link cũ.
 
 **Chưa nghiệm thu chất lượng:** cần người dùng nhập khóa trên iPhone và so sánh bản API/bản trích xuất trên đa số link đọc được. Giữ mặc định tắt và chưa khuyến nghị bật đến khi đạt gate này.
+
+## Ảnh Phase 01 — ngôn ngữ của hai API Vision (2026-11-21)
+
+Plan [Đọc hiểu ảnh](../plans/20261104-0902-ocr-image-summary/plan.md). iPhone 12 Pro, iOS 27.2.1, SDK iPhoneOS 27.2. Đo bằng `StructuredOCRTests/testBothEnginesRecognizeRenderedVietnameseArticle` trên ảnh render từ text tổng hợp, không dùng dữ liệu người dùng.
+
+- `RecognizeTextRequest` và `RecognizeDocumentsRequest` trả về **cùng danh sách 33 ngôn ngữ, có `vi-Latn-VT`**. Vì vậy không cần nhánh dự phòng "API tài liệu không hỗ trợ vi".
+- Ảnh tổng hợp gồm 1 tiêu đề và 2 đoạn: cả hai API đều trả về 3 khối. Thời gian 86–123 ms (text) và 132–160 ms (document) cho mỗi lần chạy, mới là 1 ảnh, chưa phải p95.
+- Log Vision báo thiếu file `vi.lm/lm.dat` trong MobileAsset (asset mô hình ngôn ngữ tiếng Việt chưa tải). Nhận dạng vẫn đúng chữ có dấu, nhưng language correction tiếng Việt có thể yếu hơn cho tới khi iOS tải asset này. Cần chú ý khi chấm dấu trên ảnh thật.
+- ~~Chưa đo~~ (đã đo 2026-12-07, xem section dưới): so sánh trên 27 ảnh thật (chấm dấu, p95, độ chính xác phân loại). Việc này cần người dùng chạy màn DEBUG "Đánh giá tóm tắt ảnh". File `image-digest-eval.json` chỉ có ID mục, thời gian, số khối và nhãn.
+
+## Ảnh Phase 01 — so sánh hai API trên ảnh thật (2026-12-07)
+
+Người dùng chạy DEBUG → "Đánh giá tóm tắt ảnh" trên iPhone 12 Pro và xuất `image-digest-eval.json` (`measuredAt` 2026-12-07T14:25:43Z, `schemaVersion` 1). File này chỉ có ID mục, thời gian, số khối và nhãn, không có text. Nó không được commit.
+
+- Thư viện hiện có **37 ảnh** (không còn là 27). Người dùng gán loại và chấm dấu cho **30 ảnh**. 7 ảnh bị bỏ qua vì trùng nội dung với ảnh khác.
+- Loại đúng trong 30 ảnh: **25 `other`, 5 `jobPosting`**, không có ảnh `article` hay `chat`.
+
+| API | Dấu tiếng Việt (tốt / mất ít / hỏng) | Phân loại đúng | p50 | p95 | max |
+|---|---|---|---|---|---|
+| `RecognizeTextRequest` (text) | 30 / 0 / 0 | **27/30 (90%)** | 166 ms | 593 ms | 640 ms |
+| `RecognizeDocumentsRequest` (document) | 30 / 0 / 0 | 26/30 (87%) | 185 ms | 413 ms | 565 ms |
+
+Thời gian tính trên cả 37 ảnh, ảnh đã thu về cạnh dài 2400 px.
+
+**Chọn `RecognizeTextRequest` (text).** Chất lượng dấu tiếng Việt của hai API như nhau. Người dùng thấy text dễ đọc hơn khi xem kết quả trên máy, và text phân loại đúng hơn 1 ảnh. Đổi lại, p95 của text cao hơn (593 so với 413 ms). Mức này vẫn chấp nhận được vì digest chạy nền. Cấu trúc đoạn của text được tự gom theo bounding box (`StructuredOCR.groupLines`).
+
+Các ca phân loại sai (text):
+- `jobPosting` → `chat` (cả hai API cùng sai): nhiều khối ngắn lệch trái/phải. Đây là nhầm giữa hai loại chính.
+- `jobPosting` → `article` (document đoán `other`): nhầm giữa hai loại chính.
+- `other` → `article`: text chỉ có 2 khối.
+
+Với document, ngoài ca `jobPosting` → `chat` ở trên còn có `jobPosting` → `other` và 2 ảnh `other` → `chat`.
+
+Giới hạn của kết quả:
+- Recall `jobPosting` chỉ 3/5 trên cả hai API.
+- `article` và `chat` **chưa có ảnh thật nào** để kiểm. Độ chính xác 90% chủ yếu đến từ `other`.
+- 23/37 ảnh cho kết quả gần như giống hệt nhau (text 1 khối, document 3 khối, khoảng 160–190 ms). Đây có thể là các ảnh cùng dạng. Chưa kiểm tra thêm.
+- Theo plan, luật chưa được chỉnh theo các ca sai này để tránh overfit. Ghi lại để xem xét ở Phase 03.
+
