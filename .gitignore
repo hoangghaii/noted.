@@ -244,6 +244,7 @@ __pycache__/
 /.agents/skills/fn-web-frameworks/
 /.agents/skills/fn-webapp-testing/
 /.agents/skills/fn-xlsx/
+/.agents/skills/fnkit-brainstorm/
 /.agents/skills/fnkit-content/
 /.agents/skills/fnkit-debug/
 /.agents/skills/fnkit-design/
@@ -366,6 +367,7 @@ __pycache__/
 /.claude/skills/fn-webapp-testing/
 /.claude/skills/fn-xlsx/
 /.claude/skills/fnkit-autopilot/
+/.claude/skills/fnkit-brainstorm/
 /.claude/skills/fnkit-content/
 /.claude/skills/fnkit-debug/
 /.claude/skills/fnkit-design/
